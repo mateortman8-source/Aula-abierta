@@ -316,4 +316,35 @@ if(mq&&mq.addEventListener)mq.addEventListener('change',render);
 if(typeof MutationObserver!=='undefined')new MutationObserver(render).observe(root,{attributes:true,attributeFilter:['data-theme']});
 })();</script>
 <!--claude-mermaid-runtime-end-->
+<div id="app"></div>
+
+<script type="module">
+  import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+
+  const SUPABASE_URL = 'https://kmchvjyvxhhllsmwniwp.supabase.co'
+  const SUPABASE_KEY = 'sb_publishable__98VMcTaRGbBjsJoDpSCPQ_384qVciQ'
+
+  const supabase = createClient(SUPABASE_URL, SUPABASE_KEY)
+  const app = document.getElementById('app')
+
+  async function cargarDatos() {
+    app.innerHTML = '<p>Cargando datos...</p>'
+
+    // Cambiá 'tu_tabla' por el nombre de tu tabla en Supabase
+    const { data, error } = await supabase
+      .from('noticias')
+      .select('*')
+
+    if (error) {
+      console.error('Error de Supabase:', error)
+      app.innerHTML = `<p>Hubo un error al cargar los datos: ${error.message}</p>`
+      return
+    }
+
+    console.log('Datos:', data)
+    app.innerHTML = `<pre>${JSON.stringify(data, null, 2)}</pre>`
+  }
+
+  cargarDatos()
+</script>
 </body></html>
