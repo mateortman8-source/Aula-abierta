@@ -265,6 +265,16 @@ if(c&&c!=='transparent'&&c!=='rgba(0, 0, 0, 0)')return c;
 }
 return fallback;
 }
+ window.setNoticiasSupabase = function(rows) {
+  NEWS = rows.map((r, i) => ({
+    id: r.id || i + 1,
+    t: r['título'] || r.titulo || r.title || 'Sin título',
+    x: r.texto || r.body || '',
+    by: r.autor || r.author || 'Dirección',
+    d: (r.creado || r.created_at || today).slice(0, 10)
+  }))
+  render()
+}
 function render(){
 var theme=root.getAttribute('data-theme');
 var dark=theme==='dark'||(!!(mq&&mq.matches)&&theme!=='light');
@@ -312,6 +322,28 @@ it.pre.style.display='';
 });
 }
 render();
+ <script type="module">
+  import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+
+  const supabase = createClient(
+    'https://kmchvjyvxhhllsmwniwp.supabase.co',
+    'sb_publishable__98VMcTaRGbBjsJoDpSCPQ_384qVciQ'
+  )
+
+  async function syncNoticias() {
+    const { data, error } = await supabase.from('noticias').select('*')
+    if (error) {
+      console.error('Error al traer noticias:', error)
+      return
+    }
+    console.log('Noticias desde Supabase:', data)
+    if (data && data.length > 0 && typeof window.setNoticiasSupabase === 'function') {
+      window.setNoticiasSupabase(data)
+    }
+  }
+
+  syncNoticias()
+</script>
 if(mq&&mq.addEventListener)mq.addEventListener('change',render);
 if(typeof MutationObserver!=='undefined')new MutationObserver(render).observe(root,{attributes:true,attributeFilter:['data-theme']});
 })();</script>
